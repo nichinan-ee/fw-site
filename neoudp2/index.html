@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeoUDP2 Firmware</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Cpath d='M10 40h10l5-18 8 26 7-20 4 12h10' fill='none' stroke='%234da3ff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#070b14;--bg2:#0b1220;--card:rgba(255,255,255,.045);--card-b:rgba(255,255,255,.09);--txt:#e8eefc;--mut:#93a1bd;
+  --acc:#4da3ff;--acc2:#7c5cff;--ok:#2ecc8f;--warn:#ffb454;--bad:#ff6b6b;--r:18px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:light){
+  :root{--bg:#f3f6fc;--bg2:#e9eef9;--card:rgba(255,255,255,.8);--card-b:rgba(15,30,70,.1);--txt:#0f1b33;--mut:#5a6987;--acc:#1f7aec;--acc2:#6a4cf0;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP",sans-serif;
+  background:radial-gradient(1100px 600px at 12% -10%,rgba(77,163,255,.22),transparent 60%),radial-gradient(900px 520px at 100% 0%,rgba(124,92,255,.18),transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2));
+  background-attachment:fixed}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 64px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:30px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.2px;color:inherit;text-decoration:none}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;box-shadow:0 8px 24px rgba(77,163,255,.35)}
+.logo svg{width:24px;height:24px}
+.tools{display:flex;align-items:center;gap:10px}
+.lang{display:inline-flex;border:1px solid var(--card-b);border-radius:999px;overflow:hidden;background:var(--card)}
+.lang button{all:unset;cursor:pointer;padding:6px 14px;font-size:13px;color:var(--mut)}
+.lang button[aria-pressed=true]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.hero{padding:6px 0 24px}
+.hero h1{font-size:clamp(28px,4.6vw,42px);line-height:1.12;margin:0 0 10px;letter-spacing:-.8px;
+  background:linear-gradient(120deg,var(--txt) 30%,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:var(--mut);max-width:640px;font-size:16.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1px solid var(--card-b);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--card-b);border-radius:var(--r);padding:22px;margin-bottom:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card h2{margin:0 0 4px;font-size:20px;letter-spacing:-.2px}
+.card .sub{margin:0 0 16px;color:var(--mut);font-size:14.5px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=password],input[type=text]{flex:1 1 280px;min-width:0;border:1px solid var(--card-b);background:rgba(127,127,127,.08);color:var(--txt);border-radius:12px;padding:11px 14px;font:inherit;outline:none}
+input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(77,163,255,.25)}
+button.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;font-weight:600;font-size:15px;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 8px 22px rgba(77,163,255,.28);transition:transform .12s,filter .12s,opacity .12s}
+button.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+button.btn:active{transform:translateY(0)}
+button.btn:focus-visible{outline:3px solid rgba(77,163,255,.5);outline-offset:2px}
+button.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+button.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--card-b);box-shadow:none}
+button.btn.ok{background:linear-gradient(135deg,#1fb97a,#2ecc8f)}
+button.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+button.btn.big{padding:14px 26px;font-size:17px;border-radius:14px}
+.note{font-size:13.5px;color:var(--mut);margin-top:10px}
+.note.bad{color:var(--bad)}.note.ok{color:var(--ok)}.note.warn{color:var(--warn)}
+.status{display:none;align-items:flex-start;gap:12px;margin-top:16px;padding:13px 16px;border-radius:14px;border:1px solid var(--card-b);background:rgba(127,127,127,.07);font-size:15px;word-break:break-word}
+.status[data-s]{display:flex}
+.status .dot{flex:none;width:12px;height:12px;margin-top:6px;border-radius:50%;background:var(--mut)}
+.status[data-s=work] .dot{background:var(--acc);animation:pulse 1s ease-in-out infinite}
+.status[data-s=ok]{border-color:rgba(46,204,143,.5)}.status[data-s=ok] .dot{background:var(--ok)}
+.status[data-s=warn]{border-color:rgba(255,180,84,.55)}.status[data-s=warn] .dot{background:var(--warn)}
+.status[data-s=bad]{border-color:rgba(255,107,107,.6)}.status[data-s=bad] .dot{background:var(--bad)}
+@keyframes pulse{50%{opacity:.25}}
+.progress{height:8px;border-radius:99px;background:rgba(127,127,127,.18);overflow:hidden;margin-top:12px;display:none}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .15s}
+.drop{border:2px dashed var(--card-b);border-radius:14px;padding:16px;text-align:center;color:var(--mut);cursor:pointer;transition:border-color .15s,background .15s}
+.drop.over,.drop:hover{border-color:var(--acc);background:rgba(77,163,255,.07)}
+.seg{display:inline-flex;border:1px solid var(--card-b);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.seg button{all:unset;cursor:pointer;padding:8px 16px;font-size:14px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:rgba(77,163,255,.18);color:var(--txt);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--card-b);vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--mut);font-weight:600}
+td.c,th.c{text-align:center}
+td b{font-size:15px}
+.mono{font-family:var(--mono);font-size:12.5px;color:var(--mut)}
+.badge{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(46,204,143,.16);color:var(--ok);vertical-align:middle}
+.dash{color:var(--mut)}
+.steps{margin:0;padding-left:20px;color:var(--mut);font-size:14.5px}
+.steps li{margin:4px 0}
+.hide{display:none!important}
+details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:16px}
+footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#111a2e;color:#fff;border:1px solid rgba(255,255,255,.14);padding:11px 18px;border-radius:12px;
+  opacity:0;pointer-events:none;transition:.25s;font-size:14.5px;max-width:90vw;z-index:9}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.bad{border-color:var(--bad)}
+@media (max-width:560px){.card{padding:18px}.hero p{font-size:15.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../" title="All firmware"><div class="logo"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 40h11l6-20 8 28 7-22 4 14h12"/></svg></div>
+      <span>NeoUDP2</span></a>
+    <div class="tools">
+      <button class="btn ghost sm hide" id="bLock" data-i="lock">Lock</button>
+      <div class="lang" role="group" aria-label="Language"><button id="lEn" aria-pressed="true">EN</button><button id="lJa" aria-pressed="false">日本語</button></div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1 data-i="h1">Firmware for the NeoUDP2 pixel controller</h1>
+    <p data-i="lead">Write the newest firmware to a board straight from this page, or download the files. Enter the password to open it.</p>
+    <div class="chips"><span class="chip">RP2040 / RP2350</span><span class="chip">W6300 Ethernet</span><span class="chip">8 lanes NeoPixel</span><span class="chip">UDP / Art-Net / sACN</span></div>
+  </section>
+
+  <!-- locked: only this card is shown -->
+  <section class="card" id="cAccess">
+    <h2 data-i="accT">Access</h2>
+    <p class="sub" data-i="accS">Enter the password to open the firmware tools.</p>
+    <div class="row">
+      <input type="password" id="pw" data-ph="pwPh" placeholder="Password" autocomplete="current-password" spellcheck="false" aria-label="Password">
+      <button class="btn" id="bUnlock" data-i="unlock">Unlock</button>
+    </div>
+    <label class="note" style="display:block"><input type="checkbox" id="rem" checked> <span data-i="rem">Remember on this browser</span></label>
+    <div class="note" id="accNote"></div>
+  </section>
+
+  <!-- unlocked -->
+  <div id="main" class="hide">
+    <section class="card" id="cFlash">
+      <h2 data-i="flT">Write firmware to board</h2>
+      <p class="sub" data-i="flS">Writes the firmware to the board over USB. Works in Chrome or Edge on a computer.</p>
+      <div class="seg" role="group"><button id="srcRepo" aria-pressed="true" data-i="srcRepo">Latest from repository</button><button id="srcFile" aria-pressed="false" data-i="srcFile">My own .uf2 file</button></div>
+      <div id="boxFile" class="hide">
+        <div class="drop" id="drop" tabindex="0" role="button" data-i="drop">Drop a .uf2 here or click to choose</div>
+        <input type="file" id="fileIn" accept=".uf2" class="hide">
+      </div>
+      <div class="note" id="uf2Info"></div>
+
+      <div class="row" style="margin-top:14px">
+        <button class="btn big" id="bBoot" disabled data-i="boot">1. Restart in BOOTSEL</button>
+        <button class="btn ok big" id="bAuto" disabled data-i="auto">2. Flash the board</button>
+      </div>
+      <div class="status" id="auStat" role="status" aria-live="polite"><span class="dot"></span><span id="auTxt"></span></div>
+      <div class="progress" id="auProg"><i></i></div>
+      <div class="note" data-i="autoH">Chrome or Edge on a computer, board connected by USB. The browser asks which USB device or serial port to use the first time; after that it remembers. Restart in BOOTSEL, erase, write and restart are automatic.</div>
+
+    </section>
+
+    <section class="card" id="cRel">
+      <h2 data-i="relT">Releases</h2>
+      <p class="sub" data-i="relS">Newest first. Choose the file you need: .bin or .bin.gz for the board's Update page, .uf2 for writing over USB.</p>
+      <div style="overflow-x:auto"><table><thead><tr><th data-i="thRel">Release</th><th class="c">.bin</th><th class="c">.bin.gz</th><th class="c">.uf2</th></tr></thead>
+        <tbody id="rels"><tr><td colspan="4" class="note" data-i="none">Nothing loaded yet.</td></tr></tbody></table></div>
+      <div class="note mono" id="sHash"></div>
+      <div class="progress" id="dlProg"><i></i></div>
+      <div class="note" id="relNote"></div>
+    </section>
+  </div>
+
+  <footer><span data-i="foot">Your password and token stay in this browser; downloads go straight from GitHub.</span><br>&copy; 2026 Nichinan Creative Base</footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+const OWNER='nichinan-ee',REPO='neoudp2',BASE='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/';
+const $=id=>document.getElementById(id);
+const I={
+ en:{h1:'Firmware for the NeoUDP2 pixel controller',lead:'Write the newest firmware to a board straight from this page, or download the files. Enter the password to open it.',
+  lock:'Lock',accT:'Access',accS:'Enter the password to open the firmware tools.',pwPh:'Password',unlock:'Unlock',rem:'Remember on this browser',
+  flT:'Write firmware to board',flS:'Writes the firmware to the board over USB. Works in Chrome or Edge on a computer.',srcRepo:'Latest from repository',srcFile:'My own .uf2 file',drop:'Drop a .uf2 here or click to choose',
+  boot:'1. Restart in BOOTSEL',auto:'2. Flash the board',m_noPort:'No serial port was chosen. If the board is already in BOOTSEL (drive RPI-RP2 or RP2350 visible), press "2. Flash the board".',m_bootTried:'Restart requested ({0}). If the RPI-RP2 / RP2350 drive appeared, press "2. Flash the board"; otherwise close other programs that use the serial port and try again.',m_inBoot:'The board is in BOOTSEL. Now press "2. Flash the board".',m_bootSent:'Restart signal sent. When the drive appears, press "2. Flash the board" and choose the RP2 Boot / RP2350 Boot device.',ser2:'Restart in BOOTSEL (choose the serial port)',pick:'Choose the RP2 Boot / RP2350 Boot device',
+  autoH:'Chrome or Edge on a computer, board connected by USB. Press 1 and choose the board\'s serial port, then press 2 and choose the RP2 Boot (RP2040) or RP2350 Boot device. The chip is detected and the matching firmware is written.',
+  other:'Other ways to write (drive or serial port)',s1T:'Step 1 - BOOTSEL',s1a:'Hold the BOOT button while powering the board, or double-click its reset button; a drive named RPI-RP2 (RP2040) or RP2350 appears.',s1b:'Or press Reboot to BOOTSEL on the board\'s own Update page.',serial:'Reboot via USB serial port (1200 baud)',
+  s2T:'Step 2 - Write to the drive',write:'Write to the drive',s2h:'A save dialog opens: choose the board\'s drive (RPI-RP2 or RP2350) and press Save. The board restarts by itself when the copy is complete.',
+  relT:'Releases',relS:'Newest first. Choose the file you need: .bin or .bin.gz for the board\'s Update page, .uf2 for writing over USB.',thRel:'Release',none:'Nothing loaded yet.',latest:'latest',
+  foot:'Your password and token stay in this browser; downloads go straight from GitHub.',
+  m_noPw:'Enter the password.',m_noVault:'vault.json was not found next to this page. Ask the owner.',m_wrongPw:'Wrong password.',m_unlocking:'Unlocking...',m_loading:'Loading...',
+  m_auth:'GitHub refused access. The saved token may be old: ask the owner for a new vault.json.',m_net:'No connection to GitHub.',m_loadFail:'Could not load the release list.',
+  m_dl:'Downloading...',m_dlOk:'Downloaded.',m_dlFail:'Download failed',m_hashOk:'Downloaded; SHA-256 matches the release list.',m_hashBad:'SHA-256 does NOT match: do not use this file.',
+  m_uf2Bad:'Not a valid .uf2 file.',m_mismatch:'This .uf2 is for {0}, the connected board is {1}. Not written.',m_noRel:'The repository has no .uf2 for {0}.',m_repoUf2:'Ready to write: {0}',m_uf2Ok:'{2} firmware, {0} blocks, {1}.',m_uf2Unk:'Valid .uf2 ({0} blocks), chip family not recognised ({1}).',
+  m_noFs:'This browser cannot save to a drive. Use Chrome or Edge on a computer.',m_noSer:'This browser has no Web Serial. Use Chrome or Edge, or the BOOT button.',
+  m_serOk:'Reset signal sent. The RPI-RP2 / RP2350 drive should appear in a moment.',m_serFail:'Could not open the serial port: {0}',m_wr:'Writing...',m_wrOk:'Written. The board restarts by itself.',m_wrMaybe:'Written; the drive disappeared at the end, which means the board restarted. This is normal.',m_wrFail:'Write failed: {0}',m_cancel:'Cancelled.',
+  m_noUf2:'No .uf2 chosen yet.',m_noUsb:'This browser has no WebUSB. Use Chrome or Edge on a computer.',
+  m_ready:'Ready. Connect the board by USB and press the button.',m_check:'Looking for the board...',m_connect:'Choose the board in the browser window...',m_reset:'Asking the board to restart in BOOTSEL...',m_serial:'Asking the board to restart in BOOTSEL (serial port)...',m_waitBoot:'Waiting for the board to appear in BOOTSEL...',
+  m_noReset:'The running firmware has no USB reset interface. Press "Restart in BOOTSEL (choose the serial port)" and pick the board\'s serial port, or hold BOOT while connecting the USB cable.',
+  m_pickBoot:'Choose the RP2 Boot / RP2350 Boot device in the browser window...',m_pbFail:'Could not open the BOOTSEL device ({0}). On Windows the WinUSB driver may be missing (Zadig); use "Other ways" meanwhile.',
+  m_uf2range:'This .uf2 has blocks outside the flash area. Not written.',m_erase:'Erasing and writing... {0}%',m_autoOk:'Done: {0} kB written and the board restarted.',m_autoFail:'Flashing failed: {0}',m_open:'Opening the BOOTSEL device...'},
+ ja:{h1:'NeoUDP2 ピクセルコントローラー用ファームウェア',lead:'最新のファームウェアをこのページから直接ボードへ書き込むか、ファイルをダウンロードできます。パスワードを入力して開いてください。',
+  lock:'ロック',accT:'アクセス',accS:'パスワードを入力してファームウェアのツールを開きます。',pwPh:'パスワード',unlock:'解除',rem:'このブラウザに保存する',
+  flT:'ファームウェアをボードへ書き込む',flS:'USB経由でボードにファームウェアを書き込みます。パソコンのChromeまたはEdgeで動作します。',srcRepo:'リポジトリの最新版',srcFile:'自分の .uf2 ファイル',drop:'.uf2 をここにドロップ、またはクリックして選択',
+  boot:'1. BOOTSELで再起動',auto:'2. ボードに書き込む',m_noPort:'シリアルポートが選択されませんでした。すでにBOOTSEL(RPI-RP2またはRP2350ドライブが見える)なら「2. ボードに書き込む」を押してください。',m_bootTried:'再起動を要求しました ({0})。RPI-RP2 / RP2350ドライブが現れたら「2. ボードに書き込む」を押してください。現れない場合はシリアルポートを使う他のプログラムを閉じて再試行してください。',m_inBoot:'ボードはBOOTSELです。「2. ボードに書き込む」を押してください。',m_bootSent:'再起動信号を送りました。ドライブが現れたら「2. ボードに書き込む」を押して RP2 Boot / RP2350 Boot デバイスを選んでください。',ser2:'BOOTSELで再起動(シリアルポートを選択)',pick:'RP2 Boot / RP2350 Boot デバイスを選ぶ',
+  autoH:'パソコンのChromeまたはEdgeで、ボードをUSB接続して使います。1を押してボードのシリアルポートを選び、次に2を押して RP2 Boot (RP2040) または RP2350 Boot デバイスを選びます。チップを自動判別し、対応するファームウェアを書き込みます。',
+  other:'その他の書き込み方法(ドライブまたはシリアルポート)',s1T:'手順1 - BOOTSEL',s1a:'BOOTボタンを押したまま電源を入れるか、リセットボタンをダブルクリックします。RPI-RP2 (RP2040) または RP2350 というドライブが表示されます。',s1b:'またはボード自身の更新ページで「BOOTSELで再起動」を押します。',serial:'USBシリアルで再起動(1200ボー)',
+  s2T:'手順2 - ドライブへ書き込み',write:'ドライブへ書き込む',s2h:'保存ダイアログが開きます。ボードのドライブ(RPI-RP2 または RP2350)を選んで保存を押してください。コピーが終わるとボードは自動で再起動します。',
+  relT:'リリース',relS:'新しい順です。必要なファイルを選んでください: ボードの更新ページ用は .bin または .bin.gz、USBでの書き込み用は .uf2 です。',thRel:'リリース',none:'まだ読み込まれていません。',latest:'最新',
+  foot:'パスワードとトークンはこのブラウザ内にのみ保存され、ダウンロードはGitHubから直接行われます。',
+  m_noPw:'パスワードを入力してください。',m_noVault:'このページの隣に vault.json が見つかりません。管理者に連絡してください。',m_wrongPw:'パスワードが違います。',m_unlocking:'解除中...',m_loading:'読み込み中...',
+  m_auth:'GitHubがアクセスを拒否しました。保存されたトークンが古い可能性があります。管理者に新しい vault.json を依頼してください。',m_net:'GitHubに接続できません。',m_loadFail:'リリース一覧を読み込めませんでした。',
+  m_dl:'ダウンロード中...',m_dlOk:'ダウンロードしました。',m_dlFail:'ダウンロードに失敗しました',m_hashOk:'ダウンロードしました。SHA-256 がリリース一覧と一致しました。',m_hashBad:'SHA-256 が一致しません。このファイルは使わないでください。',
+  m_uf2Bad:'有効な .uf2 ファイルではありません。',m_mismatch:'この .uf2 は{0}用ですが、接続されたボードは{1}です。書き込みません。',m_noRel:'リポジトリに {0} 用の .uf2 がありません。',m_repoUf2:'書き込み準備完了: {0}',m_uf2Ok:'{2}用ファームウェア、{0} ブロック、{1}。',m_uf2Unk:'有効な .uf2 ({0} ブロック)ですが、チップファミリを認識できません ({1})。',
+  m_noFs:'このブラウザはドライブへの保存に対応していません。パソコンのChromeまたはEdgeを使ってください。',m_noSer:'このブラウザはWeb Serialに対応していません。ChromeまたはEdge、もしくはBOOTボタンを使ってください。',
+  m_serOk:'リセット信号を送りました。まもなく RPI-RP2 / RP2350 ドライブが表示されます。',m_serFail:'シリアルポートを開けませんでした: {0}',m_wr:'書き込み中...',m_wrOk:'書き込みました。ボードは自動で再起動します。',m_wrMaybe:'書き込みました。最後にドライブが消えましたが、ボードが再起動した正常な動作です。',m_wrFail:'書き込みに失敗しました: {0}',m_cancel:'キャンセルしました。',
+  m_noUf2:'.uf2 がまだ選択されていません。',m_noUsb:'このブラウザはWebUSBに対応していません。パソコンのChromeまたはEdgeを使ってください。',
+  m_ready:'準備完了。ボードをUSBで接続してボタンを押してください。',m_check:'ボードを探しています...',m_connect:'ブラウザのウィンドウでボードを選択してください...',m_reset:'ボードにBOOTSELでの再起動を依頼しています...',m_serial:'ボードにBOOTSELでの再起動を依頼しています(シリアルポート)...',m_waitBoot:'ボードがBOOTSELで現れるのを待っています...',
+  m_noReset:'動作中のファームウェアにUSBリセットインターフェースがありません。「BOOTSELで再起動(シリアルポートを選択)」を押してボードのシリアルポートを選ぶか、BOOTボタンを押したままUSBケーブルを接続してください。',
+  m_pickBoot:'ブラウザのウィンドウで RP2 Boot / RP2350 Boot デバイスを選んでください...',m_pbFail:'BOOTSELデバイスを開けませんでした ({0})。Windowsでは WinUSB ドライバー(Zadig)が必要な場合があります。それまでは「その他の書き込み方法」を使ってください。',
+  m_uf2range:'この .uf2 にはフラッシュ領域外のブロックがあります。書き込みません。',m_erase:'消去・書き込み中... {0}%',m_autoOk:'完了: {0} kB を書き込み、ボードを再起動しました。',m_autoFail:'書き込みに失敗しました: {0}',m_open:'BOOTSELデバイスを開いています...'}
+};
+let lang=(function(){try{return localStorage.getItem('ifmb_site_lang')||((navigator.language||'').toLowerCase().startsWith('ja')?'ja':'en');}catch(e){return 'en';}})();
+const T=(k,a)=>{let s=(I[lang]&&I[lang][k])||I.en[k]||k;(a||[]).forEach((v,i)=>{s=s.replace('{'+i+'}',v);});return s;};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}return '';}
+function applyLang(){document.documentElement.lang=lang;document.querySelectorAll('[data-i]').forEach(e=>{const k=e.getAttribute('data-i');if(I.en[k]!==undefined)e.textContent=T(k);});
+  document.querySelectorAll('[data-ph]').forEach(e=>{e.placeholder=T(e.getAttribute('data-ph'));});
+  $('lEn').setAttribute('aria-pressed',lang==='en');$('lJa').setAttribute('aria-pressed',lang==='ja');redrawNotes();drawRels();}
+$('lEn').onclick=()=>{lang='en';ls('ifmb_site_lang','en');applyLang();};
+$('lJa').onclick=()=>{lang='ja';ls('ifmb_site_lang','ja');applyLang();};
+
+/* ---------- small helpers ---------- */
+let toastT=0;function toast(msg,bad){const t=$('toast');t.textContent=msg;t.className='show'+(bad?' bad':'');clearTimeout(toastT);toastT=setTimeout(()=>{t.className='';},3600);}
+const notes={};   // id -> [key,args,class] so a language switch redraws them
+function note(id,key,args,cls){notes[id]=key?[key,args||[],cls||'']:null;drawNote(id);}
+function drawNote(id){const n=notes[id],e=$(id);if(!e)return;if(!n){e.textContent='';e.className='note';return;}e.textContent=T(n[0],n[1]);e.className='note '+n[2];}
+// The status box of the one-click flash: always visible while something happens.
+let stSt=null;
+function stat(key,args,state){stSt=key?{k:key,a:args||[],s:state||'work'}:null;drawStat();}
+function drawStat(){const b=$('auStat');if(!stSt){b.removeAttribute('data-s');$('auTxt').textContent='';return;}b.setAttribute('data-s',stSt.s);$('auTxt').textContent=T(stSt.k,stSt.a);}
+function redrawNotes(){Object.keys(notes).forEach(drawNote);drawStat();drawUf2Info();}
+function fmtSize(n){return n>=1048576?(n/1048576).toFixed(2)+' MB':(n/1024).toFixed(1)+' kB';}
+function hex(buf){return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');}
+function setProg(id,p){const b=$(id);b.style.display=p<0?'none':'block';b.firstElementChild.style.width=Math.max(0,Math.min(100,p))+'%';}
+function errText(e){return (e&&e.name?e.name+': ':'')+((e&&e.message)||e);}
+
+/* ---------- GitHub access (browser -> api.github.com only) ---------- */
+let tok=ls('neoudp2_site_tok');
+function hdr(raw){const h={Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'};if(tok)h.Authorization='Bearer '+tok;return h;}
+async function gh(path,raw,onProg){
+  let r;
+  try{r=await fetch(BASE+path+(path.includes('?')?'&':'?')+'t='+Date.now(),{headers:hdr(raw),cache:'no-store'});}
+  catch(e){const x=new Error('net');x.code='net';throw x;}
+  if(r.status===401||r.status===403||r.status===404){const x=new Error('auth');x.code='auth';throw x;}
+  if(!r.ok){const x=new Error('HTTP '+r.status);x.code='http';throw x;}
+  if(!raw)return r.json();
+  if(!onProg||!r.body||!r.headers.get('content-length'))return new Uint8Array(await r.arrayBuffer());
+  const total=+r.headers.get('content-length'),rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onProg(got*100/total);}
+  const out=new Uint8Array(got);let o=0;parts.forEach(p=>{out.set(p,o);o+=p.length;});return out;
+}
+async function ghText(path){return JSON.parse(new TextDecoder().decode(await gh(path,true)));}
+
+/* ---------- locked / unlocked ---------- */
+function showLocked(){$('cAccess').classList.remove('hide');$('main').classList.add('hide');$('bLock').classList.add('hide');}
+function showOpen(){$('cAccess').classList.add('hide');$('main').classList.remove('hide');$('bLock').classList.remove('hide');}
+$('bLock').onclick=()=>{tok='';ls('neoudp2_site_tok','');L.bin=L.uf2=null;uf2=null;repoUf2={};setReady(false);stat(null);showLocked();note('accNote');$('pw').value='';};
+
+/* ---------- password vault: vault.json next to this page holds the token, encrypted (PBKDF2-SHA256 + AES-GCM) ---------- */
+let vault=null;
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decryptVault(v,pw){
+  const enc=new TextEncoder(),km=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(v.salt),iterations:v.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(v.iv),additionalData:enc.encode('ifmb-vault-v1')},key,b64(v.ct));
+  return new TextDecoder().decode(pt);
+}
+async function loadVault(){
+  try{const r=await fetch('vault.json',{cache:'no-store'});if(!r.ok)return;const v=await r.json();
+    if(v&&v.v===1&&v.salt&&v.iv&&v.ct&&v.iter>=100000&&v.iter<=5000000)vault=v;}catch(e){}
+}
+$('bUnlock').onclick=async()=>{
+  const pw=$('pw').value;
+  if(!vault){note('accNote','m_noVault',[],'bad');return;}
+  if(!pw){note('accNote','m_noPw',[],'warn');return;}
+  note('accNote','m_unlocking');
+  try{tok=await decryptVault(vault,pw);}catch(e){tok='';note('accNote','m_wrongPw',[],'bad');return;}
+  $('pw').value='';ls('neoudp2_site_tok',$('rem').checked?tok:'');load();
+};
+$('pw').onkeydown=e=>{if(e.key==='Enter')$('bUnlock').click();};
+
+/* ---------- release data ---------- */
+const CHIPS=['rp2040','rp2350'];
+let L={bin:null,uf2:null,files:{bin:[],uf2:[]}};
+let repoUf2={};   // chip -> {bytes,name}: the newest .uf2 of each chip, fetched ahead so that flashing starts at once
+const latestOf=(j,c)=>(j&&j[c])||{};
+async function load(){
+  note('accNote','m_loading');
+  try{
+    const [lb,lu,fb,fu]=await Promise.all([ghText('bin/latest.json'),ghText('uf2/latest.json'),gh('bin',false),gh('uf2',false)]);
+    L.bin=lb;L.uf2=lu;L.files.bin=fb.filter(f=>f.type==='file'&&f.name!=='latest.json');L.files.uf2=fu.filter(f=>f.type==='file'&&f.name!=='latest.json');
+    repoUf2={};
+    $('sHash').textContent=CHIPS.map(c=>{const e=latestOf(lu,c);return e.uf2&&e.sha256?('.uf2 SHA-256 '+c.toUpperCase()+'  '+e.sha256):'';}).filter(Boolean).join('\n');
+    $('sHash').style.whiteSpace='pre-wrap';$('sHash').style.wordBreak='break-all';
+    note('accNote');showOpen();drawRels();
+    if(src==='repo')prepareRepoUf2();
+  }catch(e){
+    if(e.code==='auth'){tok='';ls('neoudp2_site_tok','');showLocked();note('accNote','m_auth',[],'bad');}
+    else{showLocked();note('accNote',e.code==='net'?'m_net':'m_loadFail',[],'bad');}
+  }
+}
+// One row per build: .bin, .bin.gz and .uf2 of the same build side by side, newest first.
+function relRows(){
+  const map={};
+  const add=(f,dir)=>{const m=/^(.*)\.(bin\.gz|bin|uf2)$/.exec(f.name);if(!m)return;const r=map[m[1]]||(map[m[1]]={stem:m[1]});r[m[2]]={f:f,dir:dir};};
+  L.files.bin.forEach(f=>add(f,'bin'));L.files.uf2.forEach(f=>add(f,'uf2'));
+  const stamp=s=>{const m=/(\d{8}-\d{6})$/.exec(s);return m?m[1]:'';};
+  return Object.keys(map).map(k=>map[k]).sort((a,b)=>stamp(a.stem)<stamp(b.stem)?1:(stamp(a.stem)>stamp(b.stem)?-1:0));
+}
+function drawRels(){
+  const tb=$('rels');if(!tb)return;tb.textContent='';
+  const rows=relRows();
+  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.className='note';td.textContent=T('none');tr.appendChild(td);tb.appendChild(tr);return;}
+  const latestStems=[];CHIPS.forEach(c=>{const x=latestOf(L.bin,c).bin,y=latestOf(L.uf2,c).uf2;if(x)latestStems.push(x.replace(/\.bin$/,''));if(y)latestStems.push(y.replace(/\.uf2$/,''));});
+  rows.forEach(r=>{
+    const tr=document.createElement('tr'),a=document.createElement('td');
+    const ver=(/_(\d+(?:\.\d+)+)_/.exec(r.stem)||[])[1]||r.stem,st=(/(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})$/.exec(r.stem)||[]);
+    const b=document.createElement('b');b.textContent=ver;a.appendChild(b);
+    const chip=(/_(rp2040|rp2350)_/.exec(r.stem)||[])[1];
+    if(chip){const c=document.createElement('span');c.className='chip';c.style.marginLeft='8px';c.textContent=chip.toUpperCase();a.appendChild(c);}
+    if(latestStems.indexOf(r.stem)>=0){const bd=document.createElement('span');bd.className='badge';bd.textContent=T('latest');a.appendChild(bd);}
+    if(st.length===7){const d=document.createElement('div');d.className='mono';d.textContent=st[1]+'-'+st[2]+'-'+st[3]+' '+st[4]+':'+st[5]+':'+st[6];a.appendChild(d);}
+    tr.appendChild(a);
+    ['bin','bin.gz','uf2'].forEach(ext=>{
+      const td=document.createElement('td');td.className='c';const x=r[ext];
+      if(x){const bt=document.createElement('button');bt.className='btn ghost sm';bt.textContent='↓ '+fmtSize(x.f.size);bt.title=x.f.name;bt.onclick=()=>download(x.dir+'/'+x.f.name,x.f.name);td.appendChild(bt);}
+      else{td.className='c dash';td.textContent='—';}
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+async function download(path,name){
+  note('relNote','m_dl');setProg('dlProg',0);
+  try{
+    const data=await gh(path,true,p=>setProg('dlProg',p));
+    let key='m_dlOk';
+    const known=CHIPS.map(c=>latestOf(L.uf2,c)).find(e=>e.uf2===name&&e.sha256);
+    if(known){const h=hex(await crypto.subtle.digest('SHA-256',data));if(h!==known.sha256){note('relNote','m_hashBad',[],'bad');setProg('dlProg',-1);return;}key='m_hashOk';}
+    const u=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'})),a=document.createElement('a');
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    note('relNote',key,[],'ok');
+  }catch(e){note('relNote','m_dlFail',[],'bad');}
+  setTimeout(()=>setProg('dlProg',-1),600);
+}
+
+/* ---------- .uf2 check (family id) ---------- */
+const FAM={0xe48bff57:'RP2350 absolute',0xe48bff56:'RP2040',0xe48bff59:'RP2350 ARM-S',0xe48bff5a:'RP2350 RISC-V',0xe48bff5b:'RP2350 ARM-NS'};
+function inspectUf2(b){
+  if(!b||b.length<512||b.length%512)return {ok:false};
+  const dv=new DataView(b.buffer,b.byteOffset,b.byteLength);
+  if(dv.getUint32(0,true)!==0x0A324655||dv.getUint32(4,true)!==0x9E5D5157||dv.getUint32(508,true)!==0x0AB16F30)return {ok:false};
+  const n=b.length/512,last=(n-1)*512;
+  if(dv.getUint32(last,true)!==0x0A324655||dv.getUint32(last+508,true)!==0x0AB16F30)return {ok:false};
+  const flags=dv.getUint32(8,true),fam=(flags&0x2000)?dv.getUint32(28,true):0;
+  return {ok:true,blocks:n,fam:fam,name:FAM[fam]||('0x'+fam.toString(16))};
+}
+const chipOfFam=f=>f===0xe48bff56?'rp2040':((FAM[f]||'').startsWith('RP2350')?'rp2350':'');
+function setReady(b){$('bAuto').disabled=!b;$('bBoot').disabled=false;}
+let src='repo',uf2=null,uf2Name='firmware.uf2',uf2Chk=null,flashing=false,repoNote=null;
+function drawUf2Info(){
+  if(src==='repo'){const names=CHIPS.filter(c=>repoUf2[c]).map(c=>repoUf2[c].name+' ('+fmtSize(repoUf2[c].bytes.length)+')');
+    if(repoNote)note('uf2Info',repoNote,[],'bad');else note('uf2Info',names.length?'m_repoUf2':null,[names.join(' / ')],'ok');return;}
+  if(!uf2){note('uf2Info','m_noUf2',[],'');return;}
+  if(!uf2Chk.ok)note('uf2Info','m_uf2Bad',[],'bad');
+  else if(chipOfFam(uf2Chk.fam))note('uf2Info','m_uf2Ok',[uf2Chk.blocks,uf2Name+' ('+fmtSize(uf2.length)+')',chipOfFam(uf2Chk.fam).toUpperCase()],'ok');
+  else note('uf2Info','m_uf2Unk',[uf2Chk.blocks,uf2Chk.name],'warn');
+}
+function canFlash(){return src==='repo'?CHIPS.some(c=>repoUf2[c]):!!(uf2&&uf2Chk&&uf2Chk.ok&&chipOfFam(uf2Chk.fam));}
+function ready(){const g=canFlash();setReady(g);if(g&&!flashing)stat('m_ready',[],'idle');}
+function setUf2(bytes,name){uf2=bytes;uf2Name=name||'firmware.uf2';uf2Chk=inspectUf2(bytes);drawUf2Info();ready();}
+async function prepareRepoUf2(){
+  repoNote=null;
+  await Promise.all(CHIPS.map(async c=>{
+    const e=latestOf(L.uf2,c);if(!e.uf2||repoUf2[c])return;
+    try{const d=await gh('uf2/'+e.uf2,true);
+      if(e.sha256&&hex(await crypto.subtle.digest('SHA-256',d))!==e.sha256){repoNote='m_hashBad';return;}
+      const k=inspectUf2(d);if(k.ok&&chipOfFam(k.fam)===c)repoUf2[c]={bytes:d,name:e.uf2};else repoNote='m_uf2Bad';
+    }catch(x){repoNote='m_dlFail';}
+  }));
+  if(src==='repo'){drawUf2Info();ready();}
+}
+function setSrc(s){src=s;$('srcRepo').setAttribute('aria-pressed',s==='repo');$('srcFile').setAttribute('aria-pressed',s==='file');
+  $('boxFile').classList.toggle('hide',s!=='file');uf2=null;uf2Chk=null;setReady(false);stat(null);drawUf2Info();if(s==='repo')prepareRepoUf2();}
+$('srcRepo').onclick=()=>setSrc('repo');$('srcFile').onclick=()=>setSrc('file');
+function pickFile(f){if(!f)return;const r=new FileReader();r.onload=()=>setUf2(new Uint8Array(r.result),f.name);r.readAsArrayBuffer(f);}
+$('drop').onclick=()=>$('fileIn').click();
+$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('fileIn').click();};
+$('fileIn').onchange=()=>pickFile($('fileIn').files[0]);
+['dragenter','dragover'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('over');}));
+['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('over');}));
+$('drop').addEventListener('drop',e=>pickFile(e.dataTransfer.files[0]));
+
+/* ---------- one-click flash over WebUSB (PICOBOOT protocol of the RP2350 boot ROM) ---------- */
+/* PB-BEGIN */
+const PB_MAGIC=0x431fd10b,FLASH_BASE=0x10000000,FLASH_END=0x11000000;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function u32s(){const a=new Uint8Array(arguments.length*4),dv=new DataView(a.buffer);for(let i=0;i<arguments.length;i++)dv.setUint32(i*4,arguments[i]>>>0,true);return a;}
+// .uf2 blocks -> one flash image (aligned to 4 kB, 0xFF in the gaps). The "absolute" helper block (family e48bff57) is not flash data.
+function uf2ToImage(b){
+  const dv=new DataView(b.buffer,b.byteOffset,b.byteLength),n=Math.floor(b.length/512),blocks=[];let lo=0xffffffff,hi=0;
+  for(let i=0;i<n;i++){
+    const o=i*512,flags=dv.getUint32(o+8,true),addr=dv.getUint32(o+12,true),size=dv.getUint32(o+16,true),fam=(flags&0x2000)?dv.getUint32(o+28,true):0;
+    if((flags&1)||fam===0xe48bff57)continue;
+    if(size>476||addr<FLASH_BASE||addr+size>FLASH_END)throw new Error('uf2range');
+    blocks.push([addr,o+32,size]);if(addr<lo)lo=addr;if(addr+size>hi)hi=addr+size;
+  }
+  if(!blocks.length)throw new Error('uf2range');
+  const base=lo&~0xfff,end=(hi+0xfff)&~0xfff,data=new Uint8Array(end-base).fill(0xff);
+  blocks.forEach(x=>data.set(b.subarray(x[1],x[1]+x[2]),x[0]-base));
+  return {base:base,data:data};
+}
+function findIf(dev,cls,sub,proto){
+  for(const i of dev.configuration.interfaces){const a=i.alternates[0];if(a.interfaceClass===cls&&a.interfaceSubclass===sub&&a.interfaceProtocol===proto)return {n:i.interfaceNumber,alt:a};}
+  return null;
+}
+class Picoboot{
+  constructor(dev){this.d=dev;this.tok=1;}
+  async open(){
+    const d=this.d;await d.open();if(!d.configuration)await d.selectConfiguration(1);
+    const f=findIf(d,0xff,0,0);if(!f)throw new Error('no PICOBOOT interface');
+    await d.claimInterface(f.n);this.ifn=f.n;
+    f.alt.endpoints.forEach(e=>{if(e.type==='bulk'){if(e.direction==='out')this.epOut=e.endpointNumber;else this.epIn=e.endpointNumber;}});
+    await d.controlTransferOut({requestType:'vendor',recipient:'interface',request:0x41,value:0,index:f.n});   // PICOBOOT_IF_RESET
+  }
+  async status(){
+    const r=await this.d.controlTransferIn({requestType:'vendor',recipient:'interface',request:0x42,value:0,index:this.ifn},16);   // PICOBOOT_IF_CMD_STATUS
+    const dv=new DataView(r.data.buffer,r.data.byteOffset,r.data.byteLength);return dv.getUint32(4,true);
+  }
+  // One command: 32-byte header, optional data out, a zero-length read as acknowledge, then the status.
+  async cmd(id,args,out,noStatus){
+    const a=args||new Uint8Array(0),len=out?out.length:0,h=new Uint8Array(32),dv=new DataView(h.buffer);
+    dv.setUint32(0,PB_MAGIC,true);dv.setUint32(4,this.tok++,true);h[8]=id;h[9]=a.length;dv.setUint32(12,len,true);h.set(a,16);
+    await this.d.transferOut(this.epOut,h);
+    if(len)await this.d.transferOut(this.epOut,out);
+    await this.d.transferIn(this.epIn,1);
+    if(!noStatus){const c=await this.status();if(c!==0)throw new Error('boot ROM status '+c);}
+  }
+  async flash(img,onProg,chip){
+    try{await this.cmd(0x01,new Uint8Array([1]));}catch(e){}   // exclusive access (best effort)
+    await this.cmd(0x06);                                       // exit XIP
+    const STEP=65536;
+    for(let o=0;o<img.data.length;o+=STEP){
+      const sz=Math.min(STEP,img.data.length-o),addr=img.base+o;
+      await this.cmd(0x03,u32s(addr,sz));                       // flash erase (4 kB sectors)
+      for(let p=0;p<sz;p+=4096){const w=Math.min(4096,sz-p);await this.cmd(0x05,u32s(addr+p,w),img.data.subarray(o+p,o+p+w));}   // write
+      if(onProg)onProg((o+sz)*100/img.data.length);
+    }
+    // normal boot after 200 ms. RP2040: PC_REBOOT (pc=0, sp, delay); RP2350: PC_REBOOT2 (flags, delay, p0, p1)
+    try{await (chip==='rp2040'?this.cmd(0x02,u32s(0,0,200),null,true):this.cmd(0x0a,u32s(0,200,0,0),null,true));}catch(e){}
+  }
+}
+// A running firmware with the pico-sdk USB reset interface (class ff, sub 0, protocol 1): control request 1 = reboot to BOOTSEL.
+async function resetToBootsel(dev){
+  await dev.open();if(!dev.configuration)await dev.selectConfiguration(1);
+  const f=findIf(dev,0xff,0,1);if(!f){try{await dev.close();}catch(e){}throw new Error('noreset');}
+  await dev.claimInterface(f.n);
+  try{await dev.controlTransferOut({requestType:'class',recipient:'interface',request:0x01,value:0,index:f.n});}catch(e){}   // the device disconnects at once
+  try{await dev.close();}catch(e){}
+}
+/* PB-END */
+const BOOT_VID=0x2e8a,BOOT_PID_RP2350=0x000f,BOOT_PID_RP2040=0x0003;
+const chipOfDev=d=>d.vendorId===BOOT_VID?(d.productId===BOOT_PID_RP2350?'rp2350':(d.productId===BOOT_PID_RP2040?'rp2040':'')):'';
+async function waitBoot(ms){
+  const t0=Date.now();
+  while(Date.now()-t0<ms){const l=await navigator.usb.getDevices();const d=l.find(x=>chipOfDev(x));if(d)return d;await sleep(300);}
+  return null;
+}
+// The 1200 baud "touch": opening and closing the board's serial port at 1200 baud makes the Arduino-Pico firmware restart in BOOTSEL.
+async function serialTouch(port){await port.open({baudRate:1200});try{await port.close();}catch(e){}}
+async function touchKnownPort(){
+  if(!('serial' in navigator))return null;
+  let ports=[];try{ports=await navigator.serial.getPorts();}catch(e){return null;}
+  let err=null,tried=false;
+  for(const p of ports){const i=p.getInfo?p.getInfo():{};if(i.usbVendorId&&i.usbVendorId!==BOOT_VID)continue;tried=true;
+    try{await serialTouch(p);return {ok:true};}catch(e){err=e;}}
+  // The board may restart the moment the port opens, which makes open/close throw although it worked: report "tried".
+  return tried?{ok:false,err:err}:null;
+}
+function extraButtons(){}
+async function doFlash(dev){
+  const chip=chipOfDev(dev);
+  let bytes=uf2;
+  if(src==='repo'){bytes=repoUf2[chip]&&repoUf2[chip].bytes;if(!bytes){stat('m_noRel',[chip.toUpperCase()],'bad');return;}}
+  else if(chipOfFam(uf2Chk.fam)!==chip){stat('m_mismatch',[chipOfFam(uf2Chk.fam).toUpperCase(),chip.toUpperCase()],'bad');return;}
+  let img;
+  try{img=uf2ToImage(bytes);}catch(e){stat('m_uf2range',[],'bad');return;}
+  flashing=true;extraButtons([]);$('bAuto').disabled=true;
+  const pb=new Picoboot(dev);
+  try{
+    stat('m_open');
+    try{await pb.open();}catch(e){stat('m_pbFail',[errText(e)],'bad');return;}
+    setProg('auProg',1);stat('m_erase',[0]);
+    try{
+      await pb.flash(img,p=>{setProg('auProg',p);stat('m_erase',[Math.round(p)]);},chip);
+      setProg('auProg',100);const kb=(img.data.length/1024).toFixed(0);stat('m_autoOk',[kb],'ok');toast(T('m_autoOk',[kb]));
+    }catch(e){setProg('auProg',-1);stat('m_autoFail',[errText(e)],'bad');}
+    try{await dev.close();}catch(e){}
+  }finally{flashing=false;$('bAuto').disabled=!canFlash();setTimeout(()=>setProg('auProg',-1),2500);}
+}
+$('bBoot').onclick=async()=>{
+  if(flashing)return;
+  if(!('serial' in navigator)){stat('m_noSer',[],'bad');return;}
+  stat('m_check');
+  try{
+    const l=await navigator.usb.getDevices();
+    if(l.find(x=>chipOfDev(x))){stat('m_inBoot',[],'ok');return;}
+  }catch(e){}
+  let r=await touchKnownPort();
+  if(!r){
+    stat('m_connect');
+    let port;try{port=await navigator.serial.requestPort({filters:[{usbVendorId:BOOT_VID}]});}catch(e){stat('m_noPort',[],'warn');return;}
+    stat('m_serial');
+    try{await serialTouch(port);r={ok:true};}catch(e){r={ok:false,err:e};}
+  }
+  stat('m_waitBoot');
+  const d=await waitBoot(3000);
+  if(d)stat('m_inBoot',[],'ok');
+  else if(r.ok)stat('m_bootSent',[],'ok');
+  else stat('m_bootTried',[errText(r.err)],'warn');
+};
+$('bAuto').onclick=async()=>{
+  if(!canFlash()||flashing)return;
+  if(!('usb' in navigator)){stat('m_noUsb',[],'bad');return;}
+  stat('m_check');
+  let dev=null;
+  try{
+    const l=await navigator.usb.getDevices();dev=l.find(x=>chipOfDev(x))||null;
+    if(!dev){
+      stat('m_pickBoot',[],'work');
+      try{dev=await navigator.usb.requestDevice({filters:[{vendorId:BOOT_VID,productId:BOOT_PID_RP2350},{vendorId:BOOT_VID,productId:BOOT_PID_RP2040}]});}catch(e){stat('m_cancel',[],'warn');return;}
+    }
+  }catch(e){stat('m_autoFail',[errText(e)],'bad');return;}
+  await doFlash(dev);
+};
+
+/* ---------- start ---------- */
+applyLang();
+showLocked();
+loadVault().then(()=>{
+  if(tok)load();                 // a saved token opens the page at once
+  else if(!vault)note('accNote','m_noVault',[],'bad');
+});
+})();
+</script>
+</body>
+</html>
