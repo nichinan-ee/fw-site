@@ -152,7 +152,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
     </section>
   </div>
 
-  <footer><span data-i="foot">Your password and token stay in this browser; downloads go straight from GitHub.</span><br>&copy; 2026 Nichinan Creative Base</footer>
+  <footer><span data-i="foot">Your password and token stay in this browser; downloads go straight from GitHub.</span><br>&copy; <span class="yr">2026</span> Nichinan Creative Base</footer>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -625,5 +625,6 @@ loadVault().then(()=>{
 });
 })();
 </script>
+<script>try{var y=document.querySelectorAll(".yr");for(var i=0;i<y.length;i++)y[i].textContent=new Date().getFullYear();}catch(e){}</script>
 </body>
 </html>
