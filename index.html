@@ -59,7 +59,9 @@ var BOARDS=[
   {path:'neoudp2/',name:'NeoUDP 2',chips:['RP2040 / RP2350','W6300 Ethernet','8 lanes','UDP / Art-Net / sACN'],
    d:{en:'NeoPixel controller with 8 output lanes, driven over Ethernet by UDP, Art-Net or sACN.',ja:'8レーン出力のNeoPixelコントローラー。EthernetのUDP・Art-Net・sACNで制御します。'}},
   {path:'neoudp15/',name:'NeoUDP 1.5',chips:['RP2040','W5500 Ethernet','2 lanes','UDP / Art-Net / sACN'],
-   d:{en:'NeoPixel controller with 2 output lanes, driven over Ethernet by UDP, Art-Net or sACN.',ja:'2レーン出力のNeoPixelコントローラー。EthernetのUDP・Art-Net・sACNで制御します。'}}
+   d:{en:'NeoPixel controller with 2 output lanes, driven over Ethernet by UDP, Art-Net or sACN.',ja:'2レーン出力のNeoPixelコントローラー。EthernetのUDP・Art-Net・sACNで制御します。'}},
+  {path:'rfboard/',name:'RF Board RX',chips:['RP2040','W5500 Ethernet','TS02F RF','RS485 remote','UDP / MQTT'],
+   d:{en:'Central receiver of the RF system: reads the TS02F RF module and the wired remote, sends the events by UDP and MQTT, and has a web hub for setup.',ja:'RFシステムの中央受信機。TS02F RFモジュールと有線リモコンを読み取り、イベントをUDPとMQTTで送り、Web画面で設定します。'}}
 ];
 var I={en:{h1:'Firmware for Nichinan Boards',lead:'Pick a board to download its newest firmware or write it to a board straight from the browser.',note:'Downloads come from private repositories and need your read-only GitHub token, which each board page asks for once and keeps only in your browser.',open:'Open'},
        ja:{h1:'Nichinan ボード用ファームウェア',lead:'ボードを選んで、最新のファームウェアをダウンロードするか、ブラウザから直接ボードへ書き込みます。',note:'ダウンロードは非公開リポジトリから行われ、読み取り専用のGitHubトークンが必要です。各ボードのページで一度入力すると、このブラウザにのみ保存されます。',open:'開く'}};
