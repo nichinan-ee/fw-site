@@ -408,7 +408,7 @@ function findIf(dev,cls,sub,proto){
   return null;
 }
 class Picoboot{
-  constructor(dev){this.d=dev;this.tok=1;}
+  constructor(dev){this.d=dev;this.tok=1;this.nCmd=0;this.t0=2500;this.t1=10000;}
   async open(){
     const d=this.d;await d.open();if(!d.configuration)await d.selectConfiguration(1);
     const f=findIf(d,0xff,0,0);if(!f)throw new Error('no PICOBOOT interface');
@@ -422,10 +422,17 @@ class Picoboot{
   }
   // One command: 32-byte header, optional data out, a zero-length read as acknowledge, then the status.
   // One retry after clearing a stalled endpoint and resetting the interface (some USB stacks stall once).
+  // A transfer that never answers (a USB stack without a working driver) must not hang the page: after the time limit the device is
+  // closed, which cancels the transfer, and the caller gets an error with .timeout set. The first command gets a short limit.
+  tmo(p,ms){
+    let t;
+    return Promise.race([p,new Promise((_,rej)=>{t=setTimeout(()=>{try{this.d.close();}catch(x){}const e=new Error('USB transfer timed out');e.timeout=true;rej(e);},ms);})]).finally(()=>clearTimeout(t));
+  }
   async cmd(id,args,out,noStatus){
     if(noStatus)return this._cmd(id,args,out,noStatus);
-    try{return await this._cmd(id,args,out,noStatus);}
-    catch(e){await this.recover();return await this._cmd(id,args,out,noStatus);}
+    const ms=this.nCmd++===0?this.t0:this.t1;
+    try{return await this.tmo(this._cmd(id,args,out,noStatus),ms);}
+    catch(e){if(e&&e.timeout)throw e;await this.recover();return await this.tmo(this._cmd(id,args,out,noStatus),this.t1);}
   }
   async recover(){
     const d=this.d;
@@ -442,7 +449,7 @@ class Picoboot{
     if(!noStatus){const c=await this.status();if(c!==0)throw new Error('boot ROM status '+c);}
   }
   async flash(img,onProg,chip){
-    try{await this.cmd(0x01,new Uint8Array([1]));}catch(e){}   // exclusive access (best effort)
+    try{await this.cmd(0x01,new Uint8Array([1]));}catch(e){if(e&&e.timeout)throw e;}   // exclusive access (best effort)
     await this.cmd(0x06);                                       // exit XIP
     const STEP=65536;
     for(let o=0;o<img.data.length;o+=STEP){
@@ -501,7 +508,7 @@ async function doFlash(dev){
   let res='ok';
   try{
     stat('m_open');
-    try{await pb.open();}catch(e){lastUsbErr=errText(e)+'; '+ifaceList(dev);stat('m_pbFail',[lastUsbErr],'bad');return 'err';}
+    try{await pb.tmo(pb.open(),2500);}catch(e){lastUsbErr=errText(e)+'; '+ifaceList(dev);stat('m_pbFail',[lastUsbErr],'bad');return 'err';}
     setProg('auProg',1);stat('m_erase',[0]);
     try{
       await pb.flash(img,p=>{setProg('auProg',p);stat('m_erase',[Math.round(p)]);},chip);
