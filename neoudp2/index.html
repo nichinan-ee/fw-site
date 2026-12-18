@@ -50,6 +50,7 @@ button.btn:focus-visible{outline:3px solid rgba(77,163,255,.5);outline-offset:2p
 button.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;filter:none}
 button.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--card-b);box-shadow:none}
 button.btn.ok{background:linear-gradient(135deg,#1fb97a,#2ecc8f)}
+button.btn.alt{background:transparent;color:var(--acc);box-shadow:none;border:1.5px solid var(--acc)}
 button.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
 button.btn.big{padding:14px 26px;font-size:17px;border-radius:14px}
 .note{font-size:13.5px;color:var(--mut);margin-top:10px}
@@ -133,7 +134,9 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
       <div class="row" style="margin-top:14px">
         <button class="btn big" id="bBoot" disabled data-i="boot">1. Restart in BOOTSEL</button>
         <button class="btn ok big" id="bAuto" disabled data-i="auto">2. Flash the board</button>
+        <button class="btn alt big" id="bDrive" disabled data-i="drive">Or: copy to the RPI-RP2 drive (no driver)</button>
       </div>
+      <div class="note" data-i="driveH">No driver needed. Put the board in BOOTSEL (hold BOOT while connecting the USB cable), press this button and choose the drive named RPI-RP2 (RP2350 for that chip). Without Chrome or Edge: download the .uf2 from the list below and drag it onto that drive.</div>
       <div class="status" id="auStat" role="status" aria-live="polite"><span class="dot"></span><span id="auTxt"></span></div>
       <div class="progress" id="auProg"><i></i></div>
       <div class="note" data-i="autoH">Chrome or Edge on a computer, board connected by USB. The browser asks which USB device or serial port to use the first time; after that it remembers. Restart in BOOTSEL, erase, write and restart are automatic.</div>
@@ -164,7 +167,7 @@ const I={
  en:{h1:'Firmware for the NeoUDP 2 pixel controller',lead:'Write the newest firmware to a board straight from this page, or download the files. Enter the password to open it.',
   lock:'Lock',accT:'Access',accS:'Enter the password to open the firmware tools.',pwPh:'Password',unlock:'Unlock',rem:'Remember on this browser',
   flT:'Write firmware to board',flS:'Writes the firmware to the board over USB. Works in Chrome or Edge on a computer.',srcRepo:'Latest from repository',srcFile:'My own .uf2 file',drop:'Drop a .uf2 here or click to choose',
-  boot:'1. Restart in BOOTSEL',auto:'2. Flash the board',m_noPort:'No serial port was chosen. If the board is already in BOOTSEL (drive RPI-RP2 or RP2350 visible), press "2. Flash the board".',m_bootTried:'Restart requested ({0}). If the RPI-RP2 / RP2350 drive appeared, press "2. Flash the board"; otherwise close other programs that use the serial port and try again.',m_inBoot:'The board is in BOOTSEL. Now press "2. Flash the board".',m_bootSent:'Restart signal sent. When the drive appears, press "2. Flash the board" and choose the RP2 Boot / RP2350 Boot device.',ser2:'Restart in BOOTSEL (choose the serial port)',pick:'Choose the RP2 Boot / RP2350 Boot device',
+  drive:'Or: copy to the RPI-RP2 drive (no driver)',driveH:'No driver needed. Put the board in BOOTSEL (hold BOOT while connecting the USB cable), press this button and choose the drive named RPI-RP2 (RP2350 for that chip). Without Chrome or Edge: download the .uf2 from the list below and drag it onto that drive.',m_driveNot:'That folder is not a BOOTSEL drive (INFO_UF2.TXT not found). Choose the drive named RPI-RP2 or RP2350.',m_driveChip:'Could not tell the chip of this drive ({0}). Not written.',m_driveDeny:'The browser could not open the folder: {0}',boot:'1. Restart in BOOTSEL',auto:'2. Flash the board',m_noPort:'No serial port was chosen. If the board is already in BOOTSEL (drive RPI-RP2 or RP2350 visible), press "2. Flash the board".',m_bootTried:'Restart requested ({0}). If the RPI-RP2 / RP2350 drive appeared, press "2. Flash the board"; otherwise close other programs that use the serial port and try again.',m_inBoot:'The board is in BOOTSEL. Now press "2. Flash the board".',m_bootSent:'Restart signal sent. When the drive appears, press "2. Flash the board" and choose the RP2 Boot / RP2350 Boot device.',ser2:'Restart in BOOTSEL (choose the serial port)',pick:'Choose the RP2 Boot / RP2350 Boot device',
   autoH:'Chrome or Edge on a computer, board connected by USB. Press 1 and choose the board\'s serial port, then press 2 and choose the RP2 Boot (RP2040) or RP2350 Boot device. The chip is detected and the matching firmware is written.',
   other:'Other ways to write (drive or serial port)',s1T:'Step 1 - BOOTSEL',s1a:'Hold the BOOT button while powering the board, or double-click its reset button; a drive named RPI-RP2 (RP2040) or RP2350 appears.',s1b:'Or press Reboot to BOOTSEL on the board\'s own Update page.',serial:'Reboot via USB serial port (1200 baud)',
   s2T:'Step 2 - Write to the drive',write:'Write to the drive',s2h:'A save dialog opens: choose the board\'s drive (RPI-RP2 or RP2350) and press Save. The board restarts by itself when the copy is complete.',
@@ -179,12 +182,12 @@ const I={
   m_noUf2:'No .uf2 chosen yet.',m_noUsb:'This browser has no WebUSB. Use Chrome or Edge on a computer.',
   m_ready:'Ready. Connect the board by USB and press the button.',m_check:'Looking for the board...',m_connect:'Choose the board in the browser window...',m_reset:'Asking the board to restart in BOOTSEL...',m_serial:'Asking the board to restart in BOOTSEL (serial port)...',m_waitBoot:'Waiting for the board to appear in BOOTSEL...',
   m_noReset:'The running firmware has no USB reset interface. Press "Restart in BOOTSEL (choose the serial port)" and pick the board\'s serial port, or hold BOOT while connecting the USB cable.',
-  m_pickBoot:'Choose the RP2 Boot / RP2350 Boot device in the browser window...',m_pbFail:'Could not open the BOOTSEL device ({0}). On Windows the WinUSB driver may be missing (Zadig); use "Other ways" meanwhile.',
+  m_pickBoot:'Choose the RP2 Boot / RP2350 Boot device in the browser window...',m_pbFail:'Could not open the BOOTSEL device ({0}). This computer probably has no USB driver for it (usual on Windows). Use "Or: copy to the RPI-RP2 drive" instead; it needs no driver.',
   m_uf2range:'This .uf2 has blocks outside the flash area. Not written.',m_erase:'Erasing and writing... {0}%',m_autoOk:'Done: {0} kB written and the board restarted.',m_autoFail:'Flashing failed: {0}',m_open:'Opening the BOOTSEL device...'},
  ja:{h1:'NeoUDP 2 ピクセルコントローラー用ファームウェア',lead:'最新のファームウェアをこのページから直接ボードへ書き込むか、ファイルをダウンロードできます。パスワードを入力して開いてください。',
   lock:'ロック',accT:'アクセス',accS:'パスワードを入力してファームウェアのツールを開きます。',pwPh:'パスワード',unlock:'解除',rem:'このブラウザに保存する',
   flT:'ファームウェアをボードへ書き込む',flS:'USB経由でボードにファームウェアを書き込みます。パソコンのChromeまたはEdgeで動作します。',srcRepo:'リポジトリの最新版',srcFile:'自分の .uf2 ファイル',drop:'.uf2 をここにドロップ、またはクリックして選択',
-  boot:'1. BOOTSELで再起動',auto:'2. ボードに書き込む',m_noPort:'シリアルポートが選択されませんでした。すでにBOOTSEL(RPI-RP2またはRP2350ドライブが見える)なら「2. ボードに書き込む」を押してください。',m_bootTried:'再起動を要求しました ({0})。RPI-RP2 / RP2350ドライブが現れたら「2. ボードに書き込む」を押してください。現れない場合はシリアルポートを使う他のプログラムを閉じて再試行してください。',m_inBoot:'ボードはBOOTSELです。「2. ボードに書き込む」を押してください。',m_bootSent:'再起動信号を送りました。ドライブが現れたら「2. ボードに書き込む」を押して RP2 Boot / RP2350 Boot デバイスを選んでください。',ser2:'BOOTSELで再起動(シリアルポートを選択)',pick:'RP2 Boot / RP2350 Boot デバイスを選ぶ',
+  drive:'または: RPI-RP2ドライブにコピー(ドライバー不要)',driveH:'ドライバーは不要です。ボードをBOOTSELモードにして(BOOTボタンを押したままUSBケーブルを接続)、このボタンを押し、RPI-RP2という名前のドライブ(RP2350の場合は RP2350)を選んでください。ChromeやEdge以外では、下の一覧から .uf2 をダウンロードして、そのドライブにドラッグしてください。',m_driveNot:'選んだフォルダはBOOTSELドライブではありません(INFO_UF2.TXTが見つかりません)。RPI-RP2 または RP2350 という名前のドライブを選んでください。',m_driveChip:'このドライブのチップを判別できません ({0})。書き込みません。',m_driveDeny:'ブラウザがフォルダを開けませんでした: {0}',boot:'1. BOOTSELで再起動',auto:'2. ボードに書き込む',m_noPort:'シリアルポートが選択されませんでした。すでにBOOTSEL(RPI-RP2またはRP2350ドライブが見える)なら「2. ボードに書き込む」を押してください。',m_bootTried:'再起動を要求しました ({0})。RPI-RP2 / RP2350ドライブが現れたら「2. ボードに書き込む」を押してください。現れない場合はシリアルポートを使う他のプログラムを閉じて再試行してください。',m_inBoot:'ボードはBOOTSELです。「2. ボードに書き込む」を押してください。',m_bootSent:'再起動信号を送りました。ドライブが現れたら「2. ボードに書き込む」を押して RP2 Boot / RP2350 Boot デバイスを選んでください。',ser2:'BOOTSELで再起動(シリアルポートを選択)',pick:'RP2 Boot / RP2350 Boot デバイスを選ぶ',
   autoH:'パソコンのChromeまたはEdgeで、ボードをUSB接続して使います。1を押してボードのシリアルポートを選び、次に2を押して RP2 Boot (RP2040) または RP2350 Boot デバイスを選びます。チップを自動判別し、対応するファームウェアを書き込みます。',
   other:'その他の書き込み方法(ドライブまたはシリアルポート)',s1T:'手順1 - BOOTSEL',s1a:'BOOTボタンを押したまま電源を入れるか、リセットボタンをダブルクリックします。RPI-RP2 (RP2040) または RP2350 というドライブが表示されます。',s1b:'またはボード自身の更新ページで「BOOTSELで再起動」を押します。',serial:'USBシリアルで再起動(1200ボー)',
   s2T:'手順2 - ドライブへ書き込み',write:'ドライブへ書き込む',s2h:'保存ダイアログが開きます。ボードのドライブ(RPI-RP2 または RP2350)を選んで保存を押してください。コピーが終わるとボードは自動で再起動します。',
@@ -199,7 +202,7 @@ const I={
   m_noUf2:'.uf2 がまだ選択されていません。',m_noUsb:'このブラウザはWebUSBに対応していません。パソコンのChromeまたはEdgeを使ってください。',
   m_ready:'準備完了。ボードをUSBで接続してボタンを押してください。',m_check:'ボードを探しています...',m_connect:'ブラウザのウィンドウでボードを選択してください...',m_reset:'ボードにBOOTSELでの再起動を依頼しています...',m_serial:'ボードにBOOTSELでの再起動を依頼しています(シリアルポート)...',m_waitBoot:'ボードがBOOTSELで現れるのを待っています...',
   m_noReset:'動作中のファームウェアにUSBリセットインターフェースがありません。「BOOTSELで再起動(シリアルポートを選択)」を押してボードのシリアルポートを選ぶか、BOOTボタンを押したままUSBケーブルを接続してください。',
-  m_pickBoot:'ブラウザのウィンドウで RP2 Boot / RP2350 Boot デバイスを選んでください...',m_pbFail:'BOOTSELデバイスを開けませんでした ({0})。Windowsでは WinUSB ドライバー(Zadig)が必要な場合があります。それまでは「その他の書き込み方法」を使ってください。',
+  m_pickBoot:'ブラウザのウィンドウで RP2 Boot / RP2350 Boot デバイスを選んでください...',m_pbFail:'BOOTSELデバイスを開けませんでした ({0})。このパソコンにはUSBドライバーがない可能性があります(Windowsでよくあります)。「または: RPI-RP2ドライブにコピー」を使ってください。ドライバーは不要です。',
   m_uf2range:'この .uf2 にはフラッシュ領域外のブロックがあります。書き込みません。',m_erase:'消去・書き込み中... {0}%',m_autoOk:'完了: {0} kB を書き込み、ボードを再起動しました。',m_autoFail:'書き込みに失敗しました: {0}',m_open:'BOOTSELデバイスを開いています...'}
 };
 let lang=(function(){try{return localStorage.getItem('ifmb_site_lang')||((navigator.language||'').toLowerCase().startsWith('ja')?'ja':'en');}catch(e){return 'en';}})();
@@ -348,7 +351,7 @@ function inspectUf2(b){
   return {ok:true,blocks:n,fam:fam,name:FAM[fam]||('0x'+fam.toString(16))};
 }
 const chipOfFam=f=>f===0xe48bff56?'rp2040':((FAM[f]||'').startsWith('RP2350')?'rp2350':'');
-function setReady(b){$('bAuto').disabled=!b;$('bBoot').disabled=false;}
+function setReady(b){$('bAuto').disabled=!b;$('bDrive').disabled=!b;$('bBoot').disabled=false;}
 let src='repo',uf2=null,uf2Name='firmware.uf2',uf2Chk=null,flashing=false,repoNote=null;
 function drawUf2Info(){
   if(src==='repo'){const names=CHIPS.filter(c=>repoUf2[c]).map(c=>repoUf2[c].name+' ('+fmtSize(repoUf2[c].bytes.length)+')');
@@ -477,7 +480,7 @@ async function doFlash(dev){
   else if(chipOfFam(uf2Chk.fam)!==chip){stat('m_mismatch',[chipOfFam(uf2Chk.fam).toUpperCase(),chip.toUpperCase()],'bad');return;}
   let img;
   try{img=uf2ToImage(bytes);}catch(e){stat('m_uf2range',[],'bad');return;}
-  flashing=true;extraButtons([]);$('bAuto').disabled=true;
+  flashing=true;extraButtons([]);$('bAuto').disabled=true;$('bDrive').disabled=true;
   const pb=new Picoboot(dev);
   try{
     stat('m_open');
@@ -488,7 +491,7 @@ async function doFlash(dev){
       setProg('auProg',100);const kb=(img.data.length/1024).toFixed(0);stat('m_autoOk',[kb],'ok');toast(T('m_autoOk',[kb]));
     }catch(e){setProg('auProg',-1);stat('m_autoFail',[errText(e)],'bad');}
     try{await dev.close();}catch(e){}
-  }finally{flashing=false;$('bAuto').disabled=!canFlash();setTimeout(()=>setProg('auProg',-1),2500);}
+  }finally{flashing=false;$('bAuto').disabled=!canFlash();$('bDrive').disabled=!canFlash();setTimeout(()=>setProg('auProg',-1),2500);}
 }
 $('bBoot').onclick=async()=>{
   if(flashing)return;
@@ -525,6 +528,36 @@ $('bAuto').onclick=async()=>{
   }catch(e){stat('m_autoFail',[errText(e)],'bad');return;}
   await doFlash(dev);
 };
+
+$('bDrive').onclick=async()=>{
+  if(!canFlash()||flashing)return;
+  if(!window.showDirectoryPicker){stat('m_noFs',[],'bad');return;}
+  let dir;
+  try{dir=await window.showDirectoryPicker({id:'rpi-rp2',mode:'readwrite'});}
+  catch(e){if(e&&e.name==='AbortError')stat('m_cancel',[],'warn');else stat('m_driveDeny',[errText(e)],'bad');return;}
+  const info=async()=>{const f=await (await dir.getFileHandle('INFO_UF2.TXT')).getFile();return f.text();};
+  let id='';
+  try{id=((/Board-ID:\s*(\S+)/i.exec(await info())||[])[1])||'?';}catch(e){stat('m_driveNot',[],'bad');return;}
+  const chip=/RP2350/i.test(id)?'rp2350':(/RP2/i.test(id)?'rp2040':'');
+  if(!chip){stat('m_driveChip',[id],'bad');return;}
+  let bytes=uf2,name=uf2Name;
+  if(src==='repo'){const r=repoUf2[chip];if(!r){stat('m_noRel',[chip.toUpperCase()],'bad');return;}bytes=r.bytes;name=r.name;}
+  else if(chipOfFam(uf2Chk.fam)!==chip){stat('m_mismatch',[chipOfFam(uf2Chk.fam).toUpperCase(),chip.toUpperCase()],'bad');return;}
+  flashing=true;$('bAuto').disabled=true;$('bDrive').disabled=true;
+  let done=0;
+  try{
+    stat('m_wr');setProg('auProg',1);
+    const w=await (await dir.getFileHandle(/\.uf2$/i.test(name||'')?name:'firmware.uf2',{create:true})).createWritable();
+    for(let o=0;o<bytes.length;o+=32768){const c=bytes.subarray(o,o+32768);await w.write(c);done+=c.length;setProg('auProg',done*100/bytes.length);}
+    await w.close();setProg('auProg',100);stat('m_wrOk',[],'ok');toast(T('m_wrOk'));
+  }catch(e){
+    // At the end the board restarts and the drive vanishes, so the last step may fail although the write worked.
+    let gone=false;if(done>=bytes.length){try{await info();}catch(x){gone=true;}}
+    if(gone){setProg('auProg',100);stat('m_wrMaybe',[],'ok');toast(T('m_wrMaybe'));}
+    else{setProg('auProg',-1);stat('m_wrFail',[errText(e)],'bad');}
+  }finally{flashing=false;$('bAuto').disabled=!canFlash();$('bDrive').disabled=!canFlash();setTimeout(()=>setProg('auProg',-1),2500);}
+};
+if(!window.showDirectoryPicker)$('bDrive').classList.add('hide');
 
 /* ---------- start ---------- */
 applyLang();
